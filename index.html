@@ -74,4 +74,19 @@ function setMotion(){document.body.classList.toggle('paused',paused);document.bo
 function follow(){if(!auto)return;const q=clamp((video.currentTime-2)/Math.max(.01,video.duration-2)*6,0,5.999),y=446+q*340*.96;const r=board.getBoundingClientRect(),target=boardTop()+y*r.height/2580-innerHeight*.55;window.scrollTo({top:Math.max(0,target),behavior:'instant'});followId=requestAnimationFrame(follow)}
 playButton.addEventListener('click',()=>{if(auto){stopAuto();return}paused=false;setMotion();auto=true;video.currentTime=0;lastSeek=-1;playButton.textContent='Stop flight';video.play().then(()=>{if(auto)follow()}).catch(()=>{stopAuto();request()})});
 motion.addEventListener('click',()=>{paused=!paused;setMotion()});pref.addEventListener('change',e=>{paused=e.matches;setMotion()});video.addEventListener('loadedmetadata',request);video.addEventListener('ended',()=>{stopAuto()});addEventListener('scroll',request,{passive:true});addEventListener('resize',request);for(const e of ['wheel','touchstart'])addEventListener(e,()=>{if(auto)stopAuto()},{passive:true});addEventListener('keydown',e=>{if(auto&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))stopAuto()});setMotion();
-</script></body></html>
+</script>
+<style>
+.quality-background{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:.65;background-image:linear-gradient(#48e5c410 1px,transparent 1px),linear-gradient(90deg,#48e5c410 1px,transparent 1px);background-size:48px 48px}
+.quality-scan{position:absolute;top:-150px;width:100%;height:130px;background:linear-gradient(transparent,#48e5c415,#48e5c435);border-bottom:1px solid #48e5c455;animation:qualityScan 15s linear infinite}
+@keyframes qualityScan{to{transform:translateY(calc(100vh + 300px))}}
+.quality-bug{position:absolute;top:32%;right:4%;width:36px;height:36px;color:#ffbf69;animation:bugSearch 5s ease-in-out infinite}
+@keyframes bugSearch{0%,100%{transform:translate(0,0);opacity:.3}50%{transform:translate(-12px,18px);opacity:.8}}
+.quality-label{position:absolute;bottom:18px;right:18px;color:#79ead7;border:1px solid #79ead744;border-radius:20px;padding:5px 12px;background:#0a1426dd;font:600 10px system-ui,sans-serif;letter-spacing:1.5px}
+.quality-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#79ead7;box-shadow:0 0 9px #79ead7;animation:qualityPulse 2s infinite}
+@keyframes qualityPulse{50%{opacity:.35}}
+@media(max-width:740px){.quality-background{opacity:.3}.quality-label{display:none}}
+@media(prefers-reduced-motion:reduce){.quality-background *{animation:none!important}}
+.paused .quality-background *{animation-play-state:paused!important}
+</style>
+<div class="quality-background" aria-hidden="true"><div class="quality-scan"></div><svg class="quality-bug" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="12" y="10" width="16" height="24" rx="8"/><path d="M20 12v20 M15 10l-4-5 M25 10l4-5 M12 17H5 M12 24H4 M13 30l-7 5 M28 17h7 M28 24h8 M27 30l7 5"/></svg><div class="quality-label"><span class="quality-dot"></span> QUALITY MATTERS</div></div>
+</body></html>
